@@ -5,7 +5,7 @@ from redis import Redis
 load_dotenv()
 
 
-client = Redis.from_url(os.getenv("REDIS_URL", ""))
+client = Redis.from_url(os.environ["REDIS_URL"])
 
 
 

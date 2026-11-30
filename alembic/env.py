@@ -5,7 +5,7 @@ from urllib.parse import quote_plus
 from alembic import context
 from dotenv import load_dotenv
 from sqlalchemy import engine_from_config, pool
-from produts_agents.database import  get_database_url
+from src.produts_agents.database import  get_database_url
 
 from src.produts_agents.models.produto_entity import Base, ProdutoEntity  # noqa: F401
 

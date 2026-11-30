@@ -2,7 +2,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from decimal import Decimal
 
 
-model_config = ConfigDict(from_attributes=True)
+
 
 
 class Produto(BaseModel):
