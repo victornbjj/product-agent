@@ -12,5 +12,7 @@ model= os.environ["LLM_MODEL"]
 cliente = OpenAI(
     base_url=url,
     api_key=api_key,  
+    timeout=30,
+    max_retries=3
 )
 
