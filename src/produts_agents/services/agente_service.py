@@ -42,14 +42,9 @@ def rodar_agente(mensagem: str, executor: Ferramentas) -> dict:
             argumentos = json.loads(chamada.function.arguments)
             resultado = executor.executar(nome, argumentos)
             ferramentas_usadas.append(nome)
-            mensagens.append(
-                {
-                    "role": "tool",
-                    "tool_call_id": chamada.id,
-                    "content": resultado,
-                }
-            )
-            return {
+            mensagens.append( {"role": "tool","tool_call_id": chamada.id,"content": resultado,})
+            
+    return {
                 "resposta": "Não consegui concluir a consulta. Tente reformular a pergunta.",
                 "ferramentas": ferramentas_usadas,
                 "tempo_ms": int((time.perf_counter() - inicio) * 1000),
