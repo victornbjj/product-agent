@@ -3,6 +3,7 @@
 from ..produts_agents.repositories.interacao_repository import MongoRepository
 from ..produts_agents.database import SessionLocal
 from ..produts_agents.services.produto_service import ProdutoService
+from ..produts_agents.tools.ferramentas import Ferramentas
 from ..produts_agents.repositories.produto_repository import ProdutoRepository
 from ..produts_agents.repositories.rate_limit_repository import RateLimitRepository
 from ..produts_agents.repositories.produto_cache_repository import ProdutoRedisRepository
@@ -57,8 +58,11 @@ def get_interacao_repository(collection: Collection = Depends(get_collection)) -
     return MongoRepository(colecao=collection)
 
 
-def get_chat_service(repo: MongoRepository= Depends(get_interacao_repository)):
-    return ChatService(repo=repo)
+def get_chat_service(
+    repo: MongoRepository = Depends(get_interacao_repository),
+    produto_service: ProdutoService = Depends(get_service),
+) -> ChatService:
+    return ChatService(repo=repo, executor=Ferramentas(produto_service))
 
 
 

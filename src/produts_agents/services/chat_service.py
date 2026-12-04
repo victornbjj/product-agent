@@ -1,39 +1,38 @@
-from ..repositories.interacao_repository import MongoRepository
-from ..llm_cliente import cliente, model
-from ..models.interacao_chat import InteracaoChat
-from ..models.chat import ChatResponse, ChatRequest
+import logging
+
+from fastapi import HTTPException
 from pymongo.errors import PyMongoError
 
-import logging
-from time import perf_counter
+from ..models.chat import ChatResponse
+from ..models.interacao_chat import InteracaoChat
+from ..repositories.interacao_repository import MongoRepository
+from ..services.agente_service import rodar_agente
+from ..tools.ferramentas import Ferramentas
 
 logger = logging.getLogger(__name__)
 
 
 class ChatService:
 
-    def __init__(self, repo: MongoRepository):
+    def __init__(self, repo: MongoRepository, executor: Ferramentas):
         self.repo = repo
+        self.executor = executor
 
     def responder(self, user_id: str, mensagem: str) -> ChatResponse:
+        resultado = rodar_agente(mensagem, self.executor)
+        resposta = resultado["resposta"].strip()
+        if not resposta:
+            raise HTTPException(
+                status_code=502,
+                detail="O provedor de IA retornou uma resposta vazia.",
+            )
 
-        inicio = perf_counter()
-
-        # resposta = f"Olá, {user_id}, sua mensagem: '{mensagem}' foi recebida."
-
-        resposta_llm = cliente.responses.create(
-            model=model, input=mensagem, instructions="Responsa somente com um olá"
-        )
-
-        resposta_texto = resposta_llm.output_text
-
-        tempo_ms = int((perf_counter() - inicio) * 1000)
         interacao = InteracaoChat(
             user_id=user_id,
-            resposta=resposta_texto,
+            resposta=resposta,
             pergunta=mensagem,
-            ferramentas=[],
-            tempo_ms=tempo_ms,
+            ferramentas=resultado["ferramentas"],
+            tempo_ms=resultado["tempo_ms"],
         )
 
         try:
@@ -41,4 +40,4 @@ class ChatService:
         except PyMongoError:
             logger.exception("Falha ao gravar historico")
 
-        return resposta_texto
+        return ChatResponse(resposta=resposta)
